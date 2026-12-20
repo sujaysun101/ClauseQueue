@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>ClauseQueue — Queue board</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 2rem; color: #1a1a1a; }
+        h1 { font-size: 1.4rem; }
+        h2 { font-size: 1.05rem; margin-top: 2rem; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border-bottom: 1px solid #ddd; padding: 0.45rem 0.6rem; text-align: left; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+<h1>ClauseQueue</h1>
+<p>Workflow tooling for matter intake, review, and approval. It tracks and routes work; it does not give legal advice.</p>
+
+<h2>Queued</h2>
+<p class="empty" th:if="${#lists.isEmpty(queued)}">Nothing waiting.</p>
+<table th:unless="${#lists.isEmpty(queued)}">
+    <tr><th>Title</th><th>Type</th><th>Submitted</th></tr>
+    <tr th:each="m : ${queued}">
+        <td th:text="${m.title}">Title</td>
+        <td th:text="${m.matterType}">Type</td>
+        <td th:text="${m.createdAt}">Time</td>
+    </tr>
+</table>
+
+<h2>Claimed</h2>
+<p class="empty" th:if="${#lists.isEmpty(claimed)}">Nothing claimed.</p>
+<table th:unless="${#lists.isEmpty(claimed)}">
+    <tr><th>Title</th><th>Type</th><th>Claimed by</th></tr>
+    <tr th:each="m : ${claimed}">
+        <td th:text="${m.title}">Title</td>
+        <td th:text="${m.matterType}">Type</td>
+        <td th:text="${m.claimedBy}">Worker</td>
+    </tr>
+</table>
+
+<h2>In review</h2>
+<p class="empty" th:if="${#lists.isEmpty(inReview)}">Nothing in review.</p>
+<table th:unless="${#lists.isEmpty(inReview)}">
+    <tr><th>Title</th><th>Type</th><th>Reviewer</th></tr>
+    <tr th:each="m : ${inReview}">
+        <td th:text="${m.title}">Title</td>
+        <td th:text="${m.matterType}">Type</td>
+        <td th:text="${m.claimedBy}">Worker</td>
+    </tr>
+</table>
+</body>
+</html>

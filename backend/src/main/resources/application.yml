@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: clausequeue
+  datasource:
+    url: ${CLAUSEQUEUE_DB_URL:jdbc:postgresql://localhost:5432/clausequeue}
+    username: ${CLAUSEQUEUE_DB_USERNAME:clausequeue}
+    password: ${CLAUSEQUEUE_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: false
+
+server:
+  error:
+    include-message: never
+
+logging:
+  level:
+    com.clausequeue: INFO
