@@ -25,6 +25,14 @@ const severityColor: Record<string, string> = {
 
 export default function Home() {
   const [contractText, setContractText] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [notice, setNotice] = useState("30");
+  const deadline = new Date(endDate + "T00:00:00Z");
+  const noticeDays = Number(notice);
+  deadline.setUTCDate(deadline.getUTCDate() - noticeDays);
+  const validDate = /^\d{4}-\d\d-\d\d$/.test(endDate) && notice.trim() !== "" &&
+    Number.isInteger(noticeDays) && noticeDays >= 0 && noticeDays <= 9999 &&
+    deadline.getUTCFullYear() > 0;
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -53,8 +61,18 @@ export default function Home() {
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    e.target.value = "";
+    if (!/\.txt$/i.test(file.name) || file.size > 320000) {
+      setError("Choose a plain text file up to 320 KB.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    setAnalysis(null);
     const reader = new FileReader();
-    reader.onload = (ev) => setContractText(ev.target?.result as string);
+    reader.onload = () => setContractText(String(reader.result).replace(/\r\n?/g, "\n"));
+    reader.onerror = () => setError("File could not be read.");
+    reader.onloadend = () => setLoading(false);
     reader.readAsText(file);
   }
 
@@ -81,7 +99,8 @@ export default function Home() {
             <label className="text-sm font-medium text-slate-700">Upload file:</label>
             <input
               type="file"
-              accept=".txt,.doc,.docx"
+              disabled={loading}
+              accept=".txt"
               onChange={handleFileUpload}
               className="text-sm text-slate-600 file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
             />
@@ -90,17 +109,29 @@ export default function Home() {
             placeholder="Or paste your contract text here..."
             className="w-full min-h-48 p-3 font-mono text-sm border rounded-lg resize-y focus:outline-none focus:ring-2 focus:ring-blue-500"
             value={contractText}
-            onChange={(e) => setContractText(e.target.value)}
+            disabled={loading}
+            onChange={(e) => { setContractText(e.target.value); setAnalysis(null); setError(""); }}
           />
+          <p className="text-sm">{contractText.length.toLocaleString()} / 80,000 characters · Submit at least 50 non-padded characters. Analysis sends this text to Anthropic for review. Verify findings with counsel.</p>
           {error && <p className="text-red-600 text-sm">{error}</p>}
           <button
             onClick={analyze}
-            disabled={loading || !contractText.trim()}
+            disabled={loading || contractText.trim().length < 50 || contractText.length > 80000}
             className="w-full py-2.5 px-4 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {loading ? "Analyzing..." : "Analyze Contract"}
           </button>
         </div>
+
+        <section className="rounded-xl bg-white p-6 shadow-sm space-y-3">
+          <h2 className="font-semibold">Renewal notice deadline</h2>
+          <div className="flex flex-wrap gap-4">
+            <label>Contract end <input type="date" className="border rounded p-2" value={endDate} onChange={e => setEndDate(e.target.value)} /></label>
+            <label>Calendar days of notice <input type="number" min="0" max="9999" className="border rounded p-2" value={notice} onChange={e => setNotice(e.target.value)} /></label>
+          </div>
+          <p aria-live="polite">{validDate ? "Give notice by " + deadline.toISOString().slice(0, 10) : "Enter an end date and 0–9999 whole days."}</p>
+          <p className="text-sm text-slate-600">Calculated locally. Check business-day rules and delivery requirements in the contract.</p>
+        </section>
 
         {analysis && (
           <div className="space-y-4">
