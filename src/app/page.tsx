@@ -28,8 +28,10 @@ export default function Home() {
   const [endDate, setEndDate] = useState("");
   const [notice, setNotice] = useState("30");
   const deadline = new Date(endDate + "T00:00:00Z");
-  deadline.setUTCDate(deadline.getUTCDate() - Number(notice));
-  const validDate = /^\d{4}-\d\d-\d\d$/.test(endDate) && /^\d{1,4}$/.test(notice) &&
+  const noticeDays = Number(notice);
+  deadline.setUTCDate(deadline.getUTCDate() - noticeDays);
+  const validDate = /^\d{4}-\d\d-\d\d$/.test(endDate) && notice.trim() !== "" &&
+    Number.isInteger(noticeDays) && noticeDays >= 0 && noticeDays <= 9999 &&
     deadline.getUTCFullYear() > 0;
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
@@ -68,7 +70,7 @@ export default function Home() {
     setError("");
     setAnalysis(null);
     const reader = new FileReader();
-    reader.onload = () => setContractText(String(reader.result));
+    reader.onload = () => setContractText(String(reader.result).replace(/\r\n?/g, "\n"));
     reader.onerror = () => setError("File could not be read.");
     reader.onloadend = () => setLoading(false);
     reader.readAsText(file);
